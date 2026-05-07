@@ -20,15 +20,19 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
 
+      - name: Install OSV Scanner
+        run: |
+          curl -L https://github.com/google/osv-scanner/releases/download/v2.3.5/osv-scanner_linux_amd64 \
+            -o osv-scanner
+          chmod +x osv-scanner
+
       - name: Run OSV Scanner
-        uses: google/osv-scanner-action@v2.0.2
-        with:
-          scan-args: |-
-            --format=json
-            --output=osv-results.json
-            --recursive
-            .
-        continue-on-error: true  # vulnerabilities found = non-zero exit, must not block next steps
+        run: |
+          ./osv-scanner scan source \
+            --format=json \
+            --output=osv-results.json \
+            --recursive \
+            . || true   # exit 1 on vulns found — we handle downstream
 
       - name: Check scan output exists
         run: |
